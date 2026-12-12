@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Опрос для личного состава</title>
+<style>
+    :root {
+        --bg: #0d1117;
+        --bg-card: #161b22;
+        --accent: #3fb950;
+        --accent-dim: #238636;
+        --text: #e6edf3;
+        --text-dim: #8b949e;
+        --border: #30363d;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: 'Segoe UI', Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+        padding: 32px 16px 64px;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; }
+    h1 {
+        font-size: 24px;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        color: var(--accent);
+        text-align: center;
+        margin-bottom: 4px;
+    }
+    .sub { color: var(--text-dim); text-align: center; font-size: 14px; margin-bottom: 28px; }
+    .panel {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 24px;
+        margin-bottom: 16px;
+    }
+    label { display: block; font-size: 14px; margin: 12px 0 4px; }
+    label span.req { color: #f85149; }
+    input[type=text] {
+        width: 100%;
+        padding: 10px 12px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        font-size: 15px;
+    }
+    input[type=text]:focus { outline: none; border-color: var(--accent); }
+    .btn {
+        display: inline-block;
+        background: var(--accent-dim);
+        color: #fff;
+        border: none;
+        padding: 10px 22px;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 18px;
+        transition: background .2s;
+    }
+    .btn:hover { background: var(--accent); }
+    .q { padding: 16px 0; border-bottom: 1px solid var(--border); }
+    .q:last-of-type { border-bottom: none; }
+    .q .num { color: var(--accent); font-weight: 600; margin-right: 6px; }
+    .q .text { font-size: 16px; font-weight: 600; }
+    .q .opts { margin-top: 8px; }
+    .q label.opt {
+        display: flex; align-items: center; gap: 8px;
+        font-size: 14px; margin: 5px 0 0; font-weight: 400; cursor: pointer;
+    }
+    .q label.opt input { accent-color: var(--accent); }
+    .hidden { display: none; }
+    .result-score {
+        font-size: 42px; font-weight: 700; color: var(--accent);
+        text-align: center; margin: 12px 0;
+    }
+    .result-note { color: var(--text-dim); text-align: center; font-size: 14px; }
+    .error { color: #f85149; font-size: 13px; margin-top: 8px; display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+    <h1>Опрос личного состава</h1>
+    <div class="sub">Заполни анкету и ответь на 15 случайных вопросов</div>
+
+    <!-- ЭКРАН 1: АНКЕТА -->
+    <div class="panel" id="screen-form">
+        <label>Фамилия <span class="req">*</span></label>
+        <input type="text" id="surname" placeholder="Иванов">
+        <label>Имя <span class="req">*</span></label>
+        <input type="text" id="name" placeholder="Иван">
+        <label>Статик <span class="req">*</span></label>
+        <input type="text" id="staticId" placeholder="1234">
+        <div class="error" id="form-error">Заполни все поля — иначе результат некуда записывать</div>
+        <button class="btn" onclick="startQuiz()">Начать опрос</button>
+    </div>
+
+    <!-- ЭКРАН 2: ВОПРОСЫ -->
+    <div class="panel hidden" id="screen-quiz">
+        <div id="questions"></div>
+        <div class="error" id="quiz-error">Ответь на все вопросы перед отправкой</div>
+        <button class="btn" onclick="submitQuiz()">Завершить и отправить</button>
+    </div>
+
+    <!-- ЭКРАН 3: РЕЗУЛЬТАТ -->
+    <div class="panel hidden" id="screen-result">
+        <div class="result-score" id="result-score"></div>
+        <div class="result-note" id="result-note"></div>
+    </div>
+</div>
+
+<script>
+// ============================================================
+// ВСТАВЬ СЮДА ССЫЛКУ ИЗ GOOGLE APPS SCRIPT (см. инструкцию)
+// ============================================================
+const GOOGLE_SCRIPT_URL = "ВСТАВЬ_СЮДА_ССЫЛКУ";
+
+// ============================================================
+// ПУЛ ВОПРОСОВ. Это образцы — замени на свои.
+// correct — номер правильного варианта, считая с 0 (A=0, B=1, C=2, D=3)
+// Добавляй сколько нужно вопросов — из пула случайно берётся 15.
+// ============================================================
+const ALL_QUESTIONS = [
+    {q: "Как правильно приветствовать старшего по званию?", options: ["«Привет»", "«Здравствуйте, звание»", "Молча кивнуть", "«Здорово»"], correct: 1},
+    {q: "Что такое субординация?", options: ["Дружеские отношения в подразделении", "Порядок служебных отношений между военнослужащими", "Обмен предметами между званиями", "Право младшего отменить приказ старшего"], correct: 1},
+    {q: "Можно ли покидать пост без разрешения?", options: ["Да, если недолго", "Да, с напарником", "Нет, ни при каких условиях без приказа", "Да, если озвучить в чате"], correct: 2},
+    {q: "Опоздание на построение — это...", options: ["Мелочь, не считается", "Нарушение дисциплины", "Право каждого бойца", "Основание для отпуска"], correct: 1},
+    {q: "Кому докладывают о нарушителе на территории?", options: ["Никому, разобратьcь самому", "Другому нарушителю", "Дежурному/начальнику караула по форме", "В общий чат"], correct: 2},
+    {q: "Как отвечать на вопрос старшего по званию?", options: ["«Ага»", "«Так точно» / «Никак нет» по уставу", "«Не знаю и знать не хочу»", "Молча пожать плечами"], correct: 1},
+    {q: "Что запрещено делать с оружием?", options: ["Чистить и осматривать", "Хранить по правилам", "Направлять на людей без приказа", "Сдавать на хранение"], correct: 2},
+    {q: "Кто имеет право снять дисциплинарное взыскание?", options: ["Сам виновник", "Старший начальник", "Любой сослуживец", "Никто"], correct: 1},
+    {q: "Приказ старшего по званию выполняется...", options: ["Только если нравится", "Беспрекословно и точно", "Выборочно", "Через неделю"], correct: 1},
+    {q: "Что делать, если услышал приказ, предназначенный не тебе?", options: ["Выполнить на всякий случай", "Не выполнять и не мешать", "Переспросить трижды", "Отвечать вместо адресата"], correct: 1},
+    {q: "Форма одежды на посту должна быть...", options: ["По желанию", "Любой яркой", "По уставу и инструкции на посту", "Гражданской"], correct: 2},
+    {q: "Как ведёт себя военнослужащий с гражданскими?", options: ["Грубо и поучающе", "Корректно, в рамках устава", "Игнорирует всех", "Панибратски"], correct: 1},
+    {q: "Если не понял приказ, нужно...", options: ["Выдумать самим", "Уточнить у отдавшего приказ", "Спросить у друга из другого отдела", "Сделать что-нибудь похожее"], correct: 1},
+    {q: "Кто такой старшина подразделения?", options: ["Младший по званию среди рядовых", "Старший прямой начальник для личного состава подразделения", "Случайный прохожий", "Гражданский инструктор"], correct: 1},
+    {q: "Что делать при пожаре на территории?", options: ["Снимать видео", "Продолжать службу как ни в чём не бывало", "Доложить и действовать по инструкции", "Сбегать домой"], correct: 2},
+    {q: "Курильщик на территории объекта...", options: ["Курит где хочет", "Курит только в отведённых местах", "Курит на посту", "Не важна тема"], correct: 1},
+    {q: "Оставлять пост можно...", options: ["Только после смены или по приказу", "На 5 минут", "Когда захочется", "Никогда вообще, даже по приказу"], correct: 0},
+    {q: "Дублирование приказа — это...", options: ["Повтор команды вслух для подтверждения", "Пересказ подружке", "Отправка в чат вместо выполнения", "Записка на стене"], correct: 0},
+    {q: "Что такое караул?", options: ["Построение для поздравлений", "Вооружённое подразделение для охраны объекта", "Спортивная команда", "Отдел уборки"], correct: 1},
+    {q: "Приём поставки включает...", options: ["Самовольное раздача груза", "Проверку груза по документам и доклад", "Продажу излишков", "Молчаливую уборку"], correct: 1}
+];
+
+let userData = { name: "", surname: "", staticId: "" };
+let selectedQuestions = [];
+
+function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+function startQuiz() {
+    const surname = document.getElementById("surname").value.trim();
+    const name = document.getElementById("name").value.trim();
+    const staticId = document.getElementById("staticId").value.trim();
+    if (!surname || !name || !staticId) {
+        document.getElementById("form-error").style.display = "block";
+        return;
+    }
+    document.getElementById("form-error").style.display = "none";
+    userData = { name: name, surname: surname, staticId: staticId };
+    if (ALL_QUESTIONS.length < 15) {
+        alert("В пуле меньше 15 вопросов — добавь вопросы в массив ALL_QUESTIONS");
+        return;
+    }
+    selectedQuestions = shuffle(ALL_QUESTIONS).slice(0, 15);
+    renderQuestions();
+    document.getElementById("screen-form").classList.add("hidden");
+    document.getElementById("screen-quiz").classList.remove("hidden");
+    window.scrollTo(0, 0);
+}
+
+function renderQuestions() {
+    const box = document.getElementById("questions");
+    const letters = ["А", "Б", "В", "Г"];
+    box.innerHTML = selectedQuestions.map((item, i) =>
+        '<div class="q">' +
+            '<div><span class="num">' + (i + 1) + '.</span><span class="text">' + item.q + '</span></div>' +
+            '<div class="opts">' +
+                item.options.map((opt, j) =>
+                    '<label class="opt"><input type="radio" name="q' + i + '" value="' + j + '"> ' + letters[j] + ') ' + opt + '</label>'
+                ).join("") +
+            '</div>' +
+        '</div>'
+    ).join("");
+}
+
+function submitQuiz() {
+    let score = 0;
+    let answeredAll = true;
+    for (let i = 0; i < selectedQuestions.length; i++) {
+        const chosen = document.querySelector('input[name="q' + i + '"]:checked');
+        if (!chosen) { answeredAll = false; break; }
+        if (parseInt(chosen.value, 10) === selectedQuestions[i].correct) score++;
+    }
+    if (!answeredAll) {
+        document.getElementById("quiz-error").style.display = "block";
+        return;
+    }
+    document.getElementById("quiz-error").style.display = "none";
+    const resultText = score + "/" + selectedQuestions.length;
+    document.getElementById("result-score").textContent = resultText;
+    document.getElementById("result-note").textContent =
+        (GOOGLE_SCRIPT_URL.indexOf("ВСТАВЬ") === -1)
+            ? "Результат отправлен в таблицу. Ожидай дальнейших указаний."
+            : "⚠ Результат НЕ отправлен: не настроена ссылка Google Таблицы (см. GOOGLE_SCRIPT_URL в коде).";
+    document.getElementById("screen-quiz").classList.add("hidden");
+    document.getElementById("screen-result").classList.remove("hidden");
+    window.scrollTo(0, 0);
+    sendResult(score, selectedQuestions.length);
+}
+
+function sendResult(score, total) {
+    if (GOOGLE_SCRIPT_URL.indexOf("ВСТАВЬ") === -1) {
+        fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+                surname: userData.surname,
+                name: userData.name,
+                staticId: userData.staticId,
+                score: score,
+                total: total
+            })
+        }).catch(function() { /* без CORS-ответа ошибки не читаем — пишем в таблицу скриптом */ });
+    }
+}
+</script>
+</body>
+</html>
