@@ -3,272 +3,422 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Опрос для личного состава</title>
+<title>Опрос — 90-я гв. танковая бригада</title>
 <style>
-    :root {
-        --bg: #0d1117;
-        --bg-card: #161b22;
-        --accent: #3fb950;
-        --accent-dim: #238636;
-        --text: #e6edf3;
-        --text-dim: #8b949e;
-        --border: #30363d;
-    }
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-        font-family: 'Segoe UI', Arial, sans-serif;
-        background: var(--bg);
-        color: var(--text);
-        line-height: 1.6;
-        padding: 32px 16px 64px;
-    }
-    .wrap { max-width: 760px; margin: 0 auto; }
-    h1 {
-        font-size: 24px;
-        letter-spacing: 1.5px;
-        text-transform: uppercase;
-        color: var(--accent);
-        text-align: center;
-        margin-bottom: 4px;
-    }
-    .sub { color: var(--text-dim); text-align: center; font-size: 14px; margin-bottom: 28px; }
-    .panel {
-        background: var(--bg-card);
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        padding: 24px;
-        margin-bottom: 16px;
-    }
-    label { display: block; font-size: 14px; margin: 12px 0 4px; }
-    label span.req { color: #f85149; }
-    input[type=text] {
-        width: 100%;
-        padding: 10px 12px;
-        background: var(--bg);
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        color: var(--text);
-        font-size: 15px;
-    }
-    input[type=text]:focus { outline: none; border-color: var(--accent); }
-    .btn {
-        display: inline-block;
-        background: var(--accent-dim);
-        color: #fff;
-        border: none;
-        padding: 10px 22px;
-        border-radius: 8px;
-        font-size: 15px;
-        font-weight: 600;
-        cursor: pointer;
-        margin-top: 18px;
-        transition: background .2s;
-    }
-    .btn:hover { background: var(--accent); }
-    .q { padding: 16px 0; border-bottom: 1px solid var(--border); }
-    .q:last-of-type { border-bottom: none; }
-    .q .num { color: var(--accent); font-weight: 600; margin-right: 6px; }
-    .q .text { font-size: 16px; font-weight: 600; }
-    .q .opts { margin-top: 8px; }
-    .q label.opt {
-        display: flex; align-items: center; gap: 8px;
-        font-size: 14px; margin: 5px 0 0; font-weight: 400; cursor: pointer;
-    }
-    .q label.opt input { accent-color: var(--accent); }
-    .hidden { display: none; }
-    .result-score {
-        font-size: 42px; font-weight: 700; color: var(--accent);
-        text-align: center; margin: 12px 0;
-    }
-    .result-note { color: var(--text-dim); text-align: center; font-size: 14px; }
-    .error { color: #f85149; font-size: 13px; margin-top: 8px; display: none; }
+:root{
+  --bg:#f2f4f8; --card:#ffffff; --text:#1c2733; --muted:#66788c;
+  --accent:#1f6feb; --accent-dark:#1a5fd0; --ok:#1a7f37; --err:#c22f2f;
+  --border:#dfe5ec; --radius:14px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{
+  font-family:"Segoe UI", Arial, sans-serif; background:var(--bg); color:var(--text);
+  min-height:100vh; display:flex; justify-content:center; padding:24px 16px;
+}
+.wrap{width:100%; max-width:640px;}
+h1{font-size:26px; margin-bottom:6px;}
+h2{font-size:18px; margin-bottom:12px;}
+.section{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:24px; margin-bottom:16px; box-shadow:0 2px 6px rgba(20,40,70,.06);}
+.hidden{display:none;}
+label{display:block; font-size:13px; font-weight:600; margin:12px 0 4px;}
+input[type=text], input[type=password]{
+  width:100%; padding:11px 12px; font-size:16px; border:1px solid var(--border);
+  border-radius:10px; outline:none; background:#fbfcfe;
+}
+input:focus{border-color:var(--accent);}
+.btn{
+  display:inline-block; background:var(--accent); color:#fff; border:none; cursor:pointer;
+  padding:12px 22px; font-size:15px; font-weight:600; border-radius:10px; margin-top:14px; text-decoration:none;
+}
+.btn:hover{background:var(--accent-dark);}
+.btn.secondary{background:#eef2f7; color:var(--text);}
+.btn.secondary:hover{background:#e2e8f0;}
+.btn.full{width:100%;}
+.btn:disabled{opacity:.45; cursor:not-allowed;}
+.msg{margin-top:12px; font-size:14px; font-weight:600;}
+.msg.err{color:var(--err);}
+.msg.ok{color:var(--ok);}
+.hint{font-size:13px; color:var(--muted); margin-top:10px; line-height:1.5;}
+.test-card{
+  display:flex; justify-content:space-between; align-items:center; gap:12px;
+  border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin-top:12px; background:#fbfcfe;
+}
+.test-card .t-name{font-weight:700;}
+.test-card .t-desc{font-size:13px; color:var(--muted); margin-top:2px;}
+.quiz-q{font-size:17px; font-weight:600; margin:14px 0; line-height:1.5;}
+.opt{
+  display:block; width:100%; text-align:left; padding:12px 14px; margin-bottom:10px;
+  border:1px solid var(--border); border-radius:10px; background:#fbfcfe; font-size:15px; cursor:pointer;
+}
+.opt:hover{border-color:var(--accent);}
+.opt.selected{border-color:var(--accent); background:#e8f0fe; font-weight:600;}
+.progress{font-size:13px; color:var(--muted); font-weight:600;}
+.score{font-size:42px; font-weight:800; margin:10px 0;}
+.blink{font-size:14px; color:var(--muted);}
 </style>
 </head>
 <body>
 <div class="wrap">
-    <h1>Опрос личного состава</h1>
-    <div class="sub">Заполни анкету и ответь на 15 случайных вопросов</div>
 
-    <!-- ЭКРАН 1: АНКЕТА -->
-    <div class="panel" id="screen-form">
-        <label>Фамилия <span class="req">*</span></label>
-        <input type="text" id="surname" placeholder="Иванов">
-        <label>Имя <span class="req">*</span></label>
-        <input type="text" id="name" placeholder="Иван">
-        <label>Статик <span class="req">*</span></label>
-        <input type="text" id="staticId" placeholder="1234">
-        <div class="error" id="form-error">Заполни все поля — иначе результат некуда записывать</div>
-        <button class="btn" onclick="startQuiz()">Начать опрос</button>
-    </div>
+  <!-- ЭКРАН 1: анкета и выбор теста -->
+  <section id="screen-start" class="section">
+    <h1>Военный опрос</h1>
+    <p class="blink">Заполните анкету, затем выберите тест.</p>
+    <form id="form">
+      <label for="f-surname">Фамилия</label>
+      <input type="text" id="f-surname" placeholder="Фамилия" required>
+      <label for="f-name">Имя</label>
+      <input type="text" id="f-name" placeholder="Имя" required>
+      <label for="f-static">Статик</label>
+      <input type="text" id="f-static" placeholder="Статик" required>
+      <button type="submit" class="btn full">Продолжить</button>
+    </form>
+    <div id="test-list"></div>
+    <div id="start-msg" class="msg"></div>
+  </section>
 
-    <!-- ЭКРАН 2: ВОПРОСЫ -->
-    <div class="panel hidden" id="screen-quiz">
-        <div id="questions"></div>
-        <div class="error" id="quiz-error">Ответь на все вопросы перед отправкой</div>
-        <button class="btn" onclick="submitQuiz()">Завершить и отправить</button>
+  <!-- ЭКРАН 2: пароль -->
+  <section id="screen-password" class="section hidden">
+    <h2 id="pw-title">Тест</h2>
+    <p class="blink">Для доступа к тесту введите пароль. Его выдаёт руководство.</p>
+    <label for="pw-input">Пароль</label>
+    <input type="password" id="pw-input" placeholder="Пароль">
+    <div>
+      <button id="pw-btn" class="btn">Продолжить</button>
+      <button id="pw-back" class="btn secondary">Назад</button>
     </div>
+    <div id="pw-msg" class="msg"></div>
+  </section>
 
-    <!-- ЭКРАН 3: РЕЗУЛЬТАТ -->
-    <div class="panel hidden" id="screen-result">
-        <div class="result-score" id="result-score"></div>
-        <div class="result-note" id="result-note"></div>
-    </div>
+  <!-- ЭКРАН 3: вопросы -->
+  <section id="screen-quiz" class="section hidden">
+    <div class="progress" id="quiz-progress"></div>
+    <div class="quiz-q" id="quiz-q"></div>
+    <div id="quiz-options"></div>
+    <button id="quiz-next" class="btn full" disabled>Далее</button>
+  </section>
+
+  <!-- ЭКРАН 4: результат -->
+  <section id="screen-result" class="section hidden">
+    <h2>Результат</h2>
+    <div class="score" id="res-score"></div>
+    <div id="res-send" class="msg"></div>
+    <p class="hint" id="res-hint"></p>
+    <button id="btn-home" class="btn full">На главную</button>
+  </section>
+
 </div>
-
 <script>
 // ============================================================
-// ВСТАВЬ СЮДА ССЫЛКУ ИЗ GOOGLE APPS SCRIPT (см. инструкцию)
+// НАСТРОЙКИ — меняй здесь
 // ============================================================
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxsVWLJUTpgzminJmtFTur3dE0bmUdgeP8tmh_lehjvSBqS1MiEzo2zRN_nzRgSHtxvYw/exec";
+// Ссылка веб-приложения Google Apps Script (оканчивается на /exec)
+var GOOGLE_SCRIPT_URL = "ВСТАВЬ_СЮДА_ССЫЛКУ";
 
-// ============================================================
-// ПУЛ ВОПРОСОВ. Это образцы — замени на свои.
-// correct — номер правильного варианта, считая с 0 (A=0, B=1, C=2, D=3)
-// Добавляй сколько нужно вопросов — из пула случайно берётся 15.
-// ============================================================
-const ALL_QUESTIONS = [
-{q: "Каким органом утверждается настоящий Устав?", options: ["Правительством Таганского федерального округа", "Приказом командира бригады", "Решением начальника УВП", "Общим собранием военнослужащих"], correct: 0},
-{q: "Какой номер у войсковой части бригады?", options: ["12121", "12132", "12123", "12321"], correct: 1},
-{q: "Где находится место дислокации бригады?", options: ["г. Тула", "пос. Зарайск, Московская область", "г. Воронеж", "пос. Кубинка"], correct: 1},
-{q: "Кто осуществляет общее руководство Вооружёнными Силами РФ согласно Уставу?", options: ["Президент РФ", "Начальник штаба", "Губернатор федерального округа", "Министр внутренних дел"], correct: 2},
-{q: "Какое подразделение организует добровольный набор граждан на контрактную службу?", options: ["Отдел кадров", "Учебный батальон", "Пресс-служба", "Военная полиция"], correct: 1},
-{q: "Что создаёт участие гражданина в экскурсии по части?", options: ["Статус военнослужащего", "Обязанность подписать контракт", "Ничего — она не обязывает поступать на службу", "Автоматическое зачисление в резерв"], correct: 2},
-{q: "Как часто военнослужащий обязан проходить комплексный медицинский осмотр?", options: ["Раз в неделю", "Не реже одного раза в месяц", "Раз в три месяца", "Раз в полгода"], correct: 1},
-{q: "В течение какого срока военнослужащий обязан пройти курс обучения в академии УБ и УКМБ?", options: ["10 дней", "5 дней", "30 дней", "14 дней"], correct: 0},
-{q: "Общий режим работы бригады в будние дни?", options: ["08:00–20:00", "09:00–22:00", "10:00–22:00", "09:00–21:00"], correct: 1},
-{q: "Общий режим работы бригады в выходные дни?", options: ["09:00–22:00", "10:00–20:00", "10:00–22:00", "09:00–21:00"], correct: 2},
-{q: "Общий режим работы бригады в праздничные дни?", options: ["10:00–22:00", "09:00–22:00", "10:00–20:00", "10:00–21:00"], correct: 2},
-{q: "Когда устанавливается обеденный перерыв по умолчанию?", options: ["12:00–13:00", "13:00–14:00", "14:00–15:00", "13:30–14:30"], correct: 1},
-{q: "Какая максимальная индивидуальная продолжительность работы в сутки?", options: ["8 часов", "10 часов", "12 часов", "14 часов"], correct: 2},
-{q: "Во сколько проводится вечерняя поверка?", options: ["20:00", "21:00", "21:20", "22:00"], correct: 2},
-{q: "На какой срок, как правило, предоставляется разрешение на выход с территории бригады?", options: ["До 30 минут", "До 60 минут", "До 90 минут", "До 2 часов"], correct: 1},
-{q: "Какой минимальный размер отпуска в месяц?", options: ["Не менее 3 дней", "Не менее 5 дней", "Не менее 7 дней", "Не менее 10 дней"], correct: 1},
-{q: "Сколько замечаний (предупреждений) заменяются одним выговором?", options: ["Два", "Три", "Четыре", "Пять"], correct: 1},
-{q: "Что является основанием для расторжения трудового договора по инициативе работодателя?", options: ["Достижение трёх выговоров", "Один выговор", "Два замечания", "Одно задержание"], correct: 0},
-{q: "Какая из перечисленных мер НЕ является видом дисциплинарного взыскания?", options: ["Замечание", "Выговор", "Штраф", "Дисциплинарный арест"], correct: 2},
-{q: "Какая максимальная продолжительность дисциплинарного ареста?", options: ["До 15 минут", "До 30 минут", "До 1 часа", "До 24 часов"], correct: 1},
-{q: "Когда дисциплинарное взыскание прекращает действие?", options: ["Через 3 дня со дня назначения", "Через 7 дней со дня назначения, если не получено нового взыскания", "Через 14 дней", "Через 30 дней"], correct: 1},
-{q: "В какой срок работодатель вправе применить дисциплинарное взыскание с момента совершения проступка?", options: ["Не позднее 12 часов", "Не позднее 24 часов", "Не позднее 48 часов", "Не позднее 72 часов"], correct: 2},
-{q: "Кто вправе назначить дисциплинарное взыскание руководителю организации и его заместителям?", options: ["Командир бригады", "Начальник УВП", "Только сотрудники Генеральной прокуратуры", "Любой начальник подразделения"], correct: 2},
-{q: "В какой срок и как назначается отработка замечания или выговора?", options: ["В течение шести дней по утверждённому регламенту", "В течение тридцати дней без ограничений", "В течение одного дня", "Срок не ограничен"], correct: 0},
-{q: "Сколько дисциплинарных взысканий может быть применено за один проступок?", options: ["Одно", "Два", "Три", "Количество не ограничено"], correct: 0},
-{q: "Куда военнослужащий может обжаловать дисциплинарное взыскание?", options: ["В судебном порядке", "Самовольно оставив часть", "Через личную переписку с командованием", "Через пресс-службу"], correct: 0},
-{q: "Сколько времени даётся военнослужащему на вступление в подразделение?", options: ["48 часов", "24 часа", "72 часа", "Одна неделя"], correct: 0},
-{q: "Что из перечисленного НЕ допускается в качестве доказательства при дисциплинарной ответственности?", options: ["Персональные объяснения военнослужащего", "Объяснения лиц, которым известны обстоятельства", "Достоверные видеоматериалы", "Слухи и анонимные сообщения"], correct: 3},
-{q: "Для чего предназначено Управление военной полиции (УВП)?", options: ["Обеспечение правопорядка и воинской дисциплины", "Официальные новости бригады", "Набор граждан на службу", "Поставки вооружения"], correct: 0},
-{q: "За что отвечает Отдельный батальон снабжения (ОБС)?", options: ["Поставки вооружения, охрана и сопровождение конвоев", "Обучение курсантов", "Медицинская помощь", "Ведение кадрового учёта"], correct: 0},
-{q: "Какова одна из задач Учебного батальона (УБ)?", options: ["Обучение военнослужащих со звания Рядовой до Сержанта и проведение экзаменов", "Охрана комендатуры", "Выплата денежного довольствия", "Ведение официальных публикаций"], correct: 0},
-{q: "Что запрещено Отделу кадров (ОК) в кадровых вопросах?", options: ["Проверять рапорты на увольнение", "Принимать кадровые решения", "Вести таблицу личного состава", "Контролировать недельный план"], correct: 1},
-{q: "Какие должности входят в состав Учебного батальона?", options: ["Помощник командира УБ по призыву и Помощник командира УБ по КМБ", "Радист-связист и стрелок", "Инспектор ВП и стажёр ВП", "Руководитель и заместитель руководителя"], correct: 0},
-{q: "Какие татуировки недопустимы для военнослужащего?", options: ["Любые татуировки", "Видимые на открытых участках тела при ношении установленной формы", "Разрешены только на лице", "Запрещены только на шее"], correct: 1},
-{q: "Какая причёска требуется у военнослужащих-мужчин по дресс-коду?", options: ["Аккуратная стрижка для всех", "Бритая голова, кроме старшего и высшего офицерского составов", "Любая опрятная причёска", "Длинные волосы разрешены"], correct: 1},
-{q: "Какие украшения разрешены дресс-кодом?", options: ["Любые украшения", "Наручные часы, обручальное кольцо и неброские серьги для женщин", "Кольца и цепочки без ограничений", "Никакие, включая наручные часы"], correct: 1},
-{q: "Можно ли носить форму другого подразделения?", options: ["Разрешена всегда", "Запрещена без соответствующего разрешения", "Разрешена в дни построений", "Разрешена во время отпуска"], correct: 1},
-{q: "Как звучит ответ при согласии с приказом или вопросом?", options: ["Есть", "Так точно", "Никак нет", "Виноват, исправлюсь"], correct: 1},
-{q: "Что говорится при незнании ответа на вопрос?", options: ["Не знаю", "Не могу знать!", "Есть", "Так точно"], correct: 1},
-{q: "Как следует обращаться к гражданским лицам?", options: ["Товарищ", "Гражданин / Гражданка", "По имени и отчеству", "Любым удобным способом"], correct: 1},
-{q: "Кто имеет право объявить Код-4 (всеобщая тревога)?", options: ["Любой военнослужащий", "Только командир бригады и его заместители", "Начальник УВП", "Дежурный по части"], correct: 1},
-{q: "С какого звания может быть объявлен Код Синий (всеобщее построение)?", options: ["С младшего лейтенанта", "С майора", "С рядового", "С подполковника"], correct: 1},
-{q: "С какого звания может быть объявлен Код Красный (запрос помощи)?", options: ["С майора", "С подполковника", "С младшего лейтенанта", "С полковника"], correct: 2},
-{q: "Кто из перечисленных не имеет тега для общения в рации?", options: ["Лейтенанты", "Полковники и вышестоящие", "Сержанты", "Капитаны"], correct: 1},
-{q: "Когда проводятся плановые повышения военнослужащих?", options: ["С 09:00 до 13:00", "После вечерней поверки с 22:00 до 23:59", "В обеденный перерыв", "Только в выходные утром"], correct: 1},
-{q: "До какого звания запрещено повышение без военного билета?", options: ["До капрала", "До сержанта", "До младшего лейтенанта и выше", "До ефрейтора"], correct: 2},
-{q: "Какое звание присваивается по успешном завершении программы КМБ вместе с военным билетом?", options: ["Рядовой", "Ефрейтор", "Сержант", "Прапорщик"], correct: 2},
-{q: "Какое внутреннее условие выдачи военного билета для контрактной службы?", options: ["Звание «сержант» и один день службы", "Звание «старший сержант» и не менее пяти дней службы", "Звание «прапорщик»", "Звание «лейтенант» и месяц службы"], correct: 1},
-{q: "Как поступать с заведомо незаконным приказом?", options: ["Исполнить, а потом обжаловать", "Не исполнять его", "Исполнить частично", "Исполнить, если приказ отдал старший по званию"], correct: 1},
-{q: "Для чего предназначена Форма №3 «Ратник»?", options: ["Для повседневной работы подразделений", "Для курсантов академии и вечерней поверки", "Для участия в боевых операциях и мероприятиях, связанных с риском для здоровья", "Только для парадов и церемоний"], correct: 2},
+// Максимум попыток в день (на человека по статик + ФИ)
+var MAX_ATTEMPTS_PER_DAY = 3;
+
+// Сколько вопросов выдаётся за прохождение
+var QUESTIONS_PER_RUN = 15;
+
+// Список тестов. Пароль каждого теста меняешь в поле password.
+// Чтобы включить новый тест: заполни массив questions (минимум 15 вопросов)
+// и поменяй поле готов на true.
+var TESTS = [
+  {
+    id: "ustav",
+    name: "Тест по уставу",
+    desc: "50 вопросов по Внутреннему уставу, 15 случайных за прохождение",
+    password: "USTAV2026",
+    gotov: true,
+    questions: [
+{q: "Где находится место дислокации бригады?", options: ["Московская область, пос. Зарайск", "Город Москва", "Город Таганрог", "Московская область, г. Подольск"], correct: 0},
+{q: "Какой номер у войсковой части бригады?", options: ["12132", "12123", "12312", "11232"], correct: 0},
+{q: "Кто осуществляет общее руководство ВС РФ (по ст. 3 ФЗ № 52)?", options: ["Губернатор федерального округа", "Министр обороны округа", "Командир бригады", "Начальник штаба"], correct: 0},
+{q: "Когда возникает статус военнослужащего?", options: ["При оформлении поступления на службу", "С момента записи на экскурсию", "После первого построения", "С момента подачи заявки"], correct: 0},
+{q: "Обязывает ли участие в экскурсии поступать на службу?", options: ["Нет, не обязывает", "Да, обязывает", "Только для офицеров", "Только по приказу командира"], correct: 0},
+{q: "Во сколько проводится вечерняя поверка?", options: ["21:20", "21:00", "20:00", "22:00"], correct: 0},
+{q: "С какого времени бригада работает в будние дни?", options: ["С 09:00 до 22:00", "С 10:00 до 22:00", "С 10:00 до 20:00", "С 09:00 до 21:00"], correct: 0},
+{q: "С какого времени бригада работает в выходные дни?", options: ["С 10:00 до 22:00", "С 09:00 до 22:00", "С 10:00 до 20:00", "С 09:00 до 20:00"], correct: 0},
+{q: "С какого времени бригада работает в праздничные дни?", options: ["С 10:00 до 20:00", "С 10:00 до 22:00", "С 09:00 до 22:00", "С 09:00 до 20:00"], correct: 0},
+{q: "В какое время установлен обеденный перерыв?", options: ["С 13:00 до 14:00", "С 12:00 до 13:00", "С 14:00 до 15:00", "С 13:30 до 14:30"], correct: 0},
+{q: "Какая максимальная продолжительность работы в сутки?", options: ["12 часов", "10 часов", "8 часов", "14 часов"], correct: 0},
+{q: "Какая минимальная продолжительность отпуска в месяц?", options: ["Не менее 5 дней", "Не менее 7 дней", "Не менее 3 дней", "Не менее 10 дней"], correct: 0},
+{q: "На какой срок, как правило, даётся разрешение на выход с территории в служебное время?", options: ["До 60 минут", "До 30 минут", "До 2 часов", "До 4 часов"], correct: 0},
+{q: "Какая максимальная длительность дисциплинарного ареста?", options: ["До 30 минут", "До 60 минут", "До 15 минут", "До 1 часа"], correct: 0},
+{q: "Сколько предупреждений (замечаний) заменяются одним выговором?", options: ["Три", "Два", "Четыре", "Пять"], correct: 0},
+{q: "Что является основанием для расторжения договора по инициативе работодателя?", options: ["Достижение трёх выговоров", "Достижение двух выговоров", "Одно замечание", "Отсутствие военного билета"], correct: 0},
+{q: "Через сколько дней прекращает действие взыскание, если не получено новое?", options: ["Через 7 дней", "Через 14 дней", "Через 3 дня", "Через 30 дней"], correct: 0},
+{q: "Не позднее какого срока с момента проступка применяется дисциплинарное взыскание?", options: ["48 часов", "24 часа", "7 дней", "12 часов"], correct: 0},
+{q: "В какой срок сотрудники прокуратуры могут применить взыскание?", options: ["Не позднее 7 дней", "Не позднее 48 часов", "Не позднее 3 дней", "Не позднее 30 дней"], correct: 0},
+{q: "В течение какого срока может назначаться отработка замечания или выговора?", options: ["В течение 6 дней", "В течение 3 дней", "В течение 14 дней", "В течение 30 дней"], correct: 0},
+{q: "Сколько времени даётся военнослужащему на вступление в подразделение?", options: ["48 часов", "24 часа", "72 часа", "1 неделя"], correct: 0},
+{q: "Кто объявляет Код 4 (всеобщая тревога)?", options: ["Только командир бригады и его заместители", "Начальник УВП", "Любой офицер", "Начальник штаба"], correct: 0},
+{q: "Что означает Код 1?", options: ["Состояние стабильно, без происшествий, обстановка спокойная", "Проникновение на территорию", "Всеобщая тревога", "Запрос помощи от госструктур"], correct: 0},
+{q: "Что означает Код 3?", options: ["Проникновение на территорию, вооружённое нападение, массовое нарушение порядка", "Спокойная обстановка", "Всеобщее построение", "Скопление подозрительных личностей"], correct: 0},
+{q: "Что означает Код 2?", options: ["Скопление подозрительных личностей, нарушение общественного порядка", "Всеобщая тревога", "Вооружённое нападение", "Запрос помощи от госструктур"], correct: 0},
+{q: "С какого звания объявляется Код Синий (всеобщее построение)?", options: ["С Майора", "С Подполковника", "С Младшего лейтенанта", "С Капитана"], correct: 0},
+{q: "С какого звания объявляется Код Красный (запрос помощи)?", options: ["С Младшего лейтенанта", "С Майора", "С Подполковника", "С Полковника"], correct: 0},
+{q: "С какого звания объявляется Код Красный (общий)?", options: ["С Подполковника", "С Майора", "С Младшего лейтенанта", "С Капитана"], correct: 0},
+{q: "Какой ответ означает согласие?", options: ["«Так точно»", "«Есть»", "«Никак нет»", "«Не могу знать»"], correct: 0},
+{q: "Какой ответ означает несогласие?", options: ["«Никак нет»", "«Так точно»", "«Есть»", "«Виноват, исправлюсь»"], correct: 0},
+{q: "Какой ответ означает выполнение приказа?", options: ["«Есть»", "«Так точно»", "«Не могу знать»", "«Никак нет»"], correct: 0},
+{q: "Какой ответ означает незнание ответа на вопрос?", options: ["«Не могу знать!»", "«Никак нет»", "«Есть»", "«Так точно»"], correct: 0},
+{q: "Какой ответ означает извинение?", options: ["«Виноват, исправлюсь»", "«Прошу прощения»", "«Никак нет»", "«Есть»"], correct: 0},
+{q: "Как приветствуют военнослужащего?", options: ["«Здравия желаю, товарищ …»", "«Здравствуйте, товарищ …»", "«Добрый день, товарищ …»", "«Приветствую, товарищ …»"], correct: 0},
+{q: "Имеют ли теги полковники и вышестоящие?", options: ["Нет, не имеют", "Да, имеют все", "Только тег [ОК]", "Только по приказу"], correct: 0},
+{q: "Какой тег у Отдела кадров?", options: ["[ОК]", "[ОКД]", "[КАДР]", "[К]"], correct: 0},
+{q: "Какой тег у Батальона специального назначения ССО?", options: ["[БСН ССО]", "[БСН]", "[ССО]", "[СПН]"], correct: 0},
+{q: "Какой тег у Академии Учебного батальона?", options: ["[А]", "[АК]", "[АКБ]", "[УБ-А]"], correct: 0},
+{q: "Какое требование к причёске для мужчин (кроме старшего и высшего офицерского состава)?", options: ["Бритая голова", "Аккуратная стрижка", "Любая причёска", "Короткие волосы любого стиля"], correct: 0},
+{q: "Где татуировки запрещены полностью?", options: ["На лице, кистях рук и шее", "Только на лице", "Только на шее", "Нигде не запрещены"], correct: 0},
+{q: "Какие украшения допускаются с формой?", options: ["Наручные часы, обручальное кольцо, неброские серьги у женщин", "Любые украшения", "Только серьги", "Никакие украшения"], correct: 0},
+{q: "Где разрешено курение на территории части?", options: ["В курилке за казармой №2", "Возле штаба", "На плацу", "В любом месте"], correct: 0},
+{q: "Где исключение для музыкальных инструментов и колонок?", options: ["В казарме", "В столовой", "В штабе", "Нигде не разрешено"], correct: 0},
+{q: "Сколько минут УВП может останавливаться у здания комендатуры?", options: ["До 10 минут", "До 30 минут", "До 60 минут", "Не может вовсе"], correct: 0},
+{q: "Как разрешено переходить плац?", options: ["Пешком по кратчайшему пути", "Бегом", "На автомобиле", "Любым способом"], correct: 0},
+{q: "Что запрещено при разговоре в рации?", options: ["Перепалки с использованием мата и бранных слов", "Доклады в наряде", "Использование тегов", "Краткие ответы"], correct: 0},
+{q: "При повышении до какого звания обязателен военный билет?", options: ["До младшего лейтенанта и выше", "До сержанта", "До ефрейтора", "До прапорщика"], correct: 0},
+{q: "При каком условии выдаётся военный билет для контрактной службы?", options: ["Звание «старший сержант» и не менее 5 дней службы", "Звание «сержант» и 1 день службы", "Звание «ефрейтор» и 10 дней службы", "Звание «майор»"], correct: 0},
+{q: "Какое звание получает гражданин по итогам КМБ?", options: ["Сержант", "Ефрейтор", "Младший сержант", "Старший сержант"], correct: 0},
+{q: "Какая минимальная продолжительность программы КМБ?", options: ["Три дня", "Один день", "Пять дней", "Десять дней"], correct: 0},
+    ]
+  },
+  {
+    id: "test2",
+    name: "Тест 2",
+    desc: "Раздел пока пуст — добавь вопросы в массив questions",
+    password: "TEST2",
+    gotov: false,
+    questions: [
+    ]
+  },
+  {
+    id: "test3",
+    name: "Тест 3",
+    desc: "Раздел пока пуст — добавь вопросы в массив questions",
+    password: "TEST3",
+    gotov: false,
+    questions: [
+    ]
+  }
 ];
+// ============================================================
 
+var state = {surname:"", name:"", staticId:"", test:null, questions:[], idx:0, score:0, selected:-1};
+var blockedByServer = false;
 
-let userData = { name: "", surname: "", staticId: "" };
-let selectedQuestions = [];
-
-function shuffle(arr) {
-    const a = arr.slice();
-    for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
+function $(id){ return document.getElementById(id); }
+function show(id){
+  ["screen-start","screen-password","screen-quiz","screen-result"].forEach(function(s){
+    $(s).classList.add("hidden");
+  });
+  $(id).classList.remove("hidden");
+  window.scrollTo(0,0);
 }
 
-function startQuiz() {
-    const surname = document.getElementById("surname").value.trim();
-    const name = document.getElementById("name").value.trim();
-    const staticId = document.getElementById("staticId").value.trim();
-    if (!surname || !name || !staticId) {
-        document.getElementById("form-error").style.display = "block";
-        return;
-    }
-    document.getElementById("form-error").style.display = "none";
-    userData = { name: name, surname: surname, staticId: staticId };
-    if (ALL_QUESTIONS.length < 15) {
-        alert("В пуле меньше 15 вопросов — добавь вопросы в массив ALL_QUESTIONS");
-        return;
-    }
-    selectedQuestions = shuffle(ALL_QUESTIONS).slice(0, 15);
-    renderQuestions();
-    document.getElementById("screen-form").classList.add("hidden");
-    document.getElementById("screen-quiz").classList.remove("hidden");
-    window.scrollTo(0, 0);
+// ---------- попытки (localStorage) ----------
+function todayKey(){
+  var d = new Date();
+  var m = String(d.getMonth()+1); if (m.length < 2) m = "0"+m;
+  var day = String(d.getDate()); if (day.length < 2) day = "0"+day;
+  return d.getFullYear() + "-" + m + "-" + day;
+}
+function attemptsKey(){ return (state.staticId + "|" + state.surname + "|" + state.name).toLowerCase(); }
+function loadAttempts(){
+  try{
+    var raw = JSON.parse(localStorage.getItem("quiz_attempts") || "{}");
+    if (raw.day === todayKey()) return raw;
+  }catch(e){}
+  return {day: todayKey(), counts: {}};
+}
+function saveAttempts(a){ localStorage.setItem("quiz_attempts", JSON.stringify(a)); }
+function localAttemptsFor(){ return loadAttempts().counts[attemptsKey()] || 0; }
+function bumpLocalAttempts(){
+  var a = loadAttempts();
+  a.day = todayKey();
+  a.counts[attemptsKey()] = (a.counts[attemptsKey()] || 0) + 1;
+  saveAttempts(a);
 }
 
-function renderQuestions() {
-    const box = document.getElementById("questions");
-    const letters = ["А", "Б", "В", "Г"];
-    box.innerHTML = selectedQuestions.map((item, i) =>
-        '<div class="q">' +
-            '<div><span class="num">' + (i + 1) + '.</span><span class="text">' + item.q + '</span></div>' +
-            '<div class="opts">' +
-                item.options.map((opt, j) =>
-                    '<label class="opt"><input type="radio" name="q' + i + '" value="' + j + '"> ' + letters[j] + ') ' + opt + '</label>'
-                ).join("") +
-            '</div>' +
-        '</div>'
-    ).join("");
+// ---------- проверка попыток на сервере ----------
+function serverCheckAttempts(cb){
+  if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.indexOf("/exec") === -1){ cb(0, false); return; }
+  var url = GOOGLE_SCRIPT_URL +
+    "?action=check&static=" + encodeURIComponent(state.staticId) +
+    "&surname=" + encodeURIComponent(state.surname) +
+    "&name=" + encodeURIComponent(state.name);
+  fetch(url).then(function(r){ return r.json(); }).then(function(j){
+    cb(j.count || 0, true);
+  }).catch(function(){ cb(0, false); });
 }
 
-function submitQuiz() {
-    let score = 0;
-    let answeredAll = true;
-    for (let i = 0; i < selectedQuestions.length; i++) {
-        const chosen = document.querySelector('input[name="q' + i + '"]:checked');
-        if (!chosen) { answeredAll = false; break; }
-        if (parseInt(chosen.value, 10) === selectedQuestions[i].correct) score++;
-    }
-    if (!answeredAll) {
-        document.getElementById("quiz-error").style.display = "block";
-        return;
-    }
-    document.getElementById("quiz-error").style.display = "none";
-    const resultText = score + "/" + selectedQuestions.length;
-    document.getElementById("result-score").textContent = resultText;
-    document.getElementById("result-note").textContent =
-        (GOOGLE_SCRIPT_URL.indexOf("ВСТАВЬ") === -1)
-            ? "Результат отправлен в таблицу. Ожидай дальнейших указаний."
-            : "⚠ Результат НЕ отправлен: не настроена ссылка Google Таблицы (см. GOOGLE_SCRIPT_URL в коде).";
-    document.getElementById("screen-quiz").classList.add("hidden");
-    document.getElementById("screen-result").classList.remove("hidden");
-    window.scrollTo(0, 0);
-    sendResult(score, selectedQuestions.length);
+// ---------- анкета ----------
+$("form").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var sn = $("f-surname").value.trim();
+  var nm = $("f-name").value.trim();
+  var st = $("f-static").value.trim();
+  if (!sn || !nm || !st){
+    msg("start-msg", "Заполните все три поля.", true); return;
+  }
+  state.surname = sn; state.name = nm; state.staticId = st;
+  $("start-msg").textContent = "";
+  renderTestList();
+});
+
+function msg(id, text, isErr){
+  var el = $(id);
+  el.textContent = text;
+  el.className = "msg " + (isErr ? "err" : "ok");
 }
 
-function sendResult(score, total) {
-    if (GOOGLE_SCRIPT_URL.indexOf("ВСТАВЬ") === -1) {
-        fetch(GOOGLE_SCRIPT_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-                surname: userData.surname,
-                name: userData.name,
-                staticId: userData.staticId,
-                score: score,
-                total: total
-            })
-        }).catch(function() { /* без CORS-ответа ошибки не читаем — пишем в таблицу скриптом */ });
-    }
+// ---------- список тестов ----------
+function renderTestList(){
+  var container = $("test-list");
+  container.innerHTML = "";
+  if (localAttemptsFor() >= MAX_ATTEMPTS_PER_DAY){
+    msg("start-msg", "Лимит попыток исчерпан: сегодня у вас уже " + MAX_ATTEMPTS_PER_DAY + " попытки. Приходите завтра.", true);
+    return;
+  }
+  TESTS.forEach(function(t, i){
+    var ready = t.gotov && t.questions.length >= QUESTIONS_PER_RUN;
+    var card = document.createElement("div");
+    card.className = "test-card";
+    var left = document.createElement("div");
+    var nm = document.createElement("div"); nm.className = "t-name"; nm.textContent = t.name;
+    var ds = document.createElement("div"); ds.className = "t-desc";
+    ds.textContent = ready ? (t.desc + " · доступно попыток сегодня: " + (MAX_ATTEMPTS_PER_DAY - localAttemptsFor())) : "Тест ещё не готов — нужно минимум " + QUESTIONS_PER_RUN + " вопросов";
+    left.appendChild(nm); left.appendChild(ds);
+    var btn = document.createElement("button");
+    btn.className = "btn";
+    btn.textContent = ready ? "Пройти" : "Скоро";
+    btn.disabled = !ready;
+    btn.addEventListener("click", function(){ openPassword(i); });
+    card.appendChild(left); card.appendChild(btn);
+    container.appendChild(card);
+  });
 }
+
+// ---------- пароль ----------
+function openPassword(i){
+  state.test = TESTS[i];
+  $("pw-title").textContent = state.test.name;
+  $("pw-input").value = "";
+  $("pw-msg").textContent = "";
+  show("screen-password");
+}
+$("pw-back").addEventListener("click", function(){ show("screen-start"); });
+$("pw-btn").addEventListener("click", function(){
+  var entered = $("pw-input").value.trim().toLowerCase();
+  if (entered !== String(state.test.password).trim().toLowerCase()){
+    msg("pw-msg", "Неверный пароль.", true); return;
+  }
+  $("pw-msg").textContent = "";
+  $("pw-btn").disabled = true;
+  msg("pw-msg", "Проверяем попытки…", false);
+  var used = localAttemptsFor();
+  if (used >= MAX_ATTEMPTS_PER_DAY){
+    $("pw-btn").disabled = false;
+    msg("pw-msg", "Лимит попыток исчерпан: сегодня у вас уже " + MAX_ATTEMPTS_PER_DAY + " попытки. Приходите завтра.", true);
+    return;
+  }
+  serverCheckAttempts(function(serverCount, online){
+    $("pw-btn").disabled = false;
+    if (online && serverCount >= MAX_ATTEMPTS_PER_DAY){
+      msg("pw-msg", "Лимит попыток исчерпан: по вашим данным на сегодня уже записано " + serverCount + " попыток. Приходите завтра.", true);
+      return;
+    }
+    startQuiz();
+  });
+});
+
+// ---------- тест ----------
+function shuffle(arr){
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+function startQuiz(){
+  state.questions = shuffle(state.test.questions).slice(0, QUESTIONS_PER_RUN);
+  state.idx = 0; state.score = 0; state.selected = -1;
+  show("screen-quiz");
+  renderQuestion();
+}
+function renderQuestion(){
+  var q = state.questions[state.idx];
+  $("quiz-progress").textContent = "Вопрос " + (state.idx + 1) + " из " + state.questions.length;
+  $("quiz-q").textContent = q.q;
+  state.selected = -1;
+  var box = $("quiz-options");
+  box.innerHTML = "";
+  q.options.forEach(function(opt, i){
+    var b = document.createElement("button");
+    b.className = "opt";
+    b.textContent = opt;
+    b.addEventListener("click", function(){
+      state.selected = i;
+      var all = box.querySelectorAll(".opt");
+      for (var k = 0; k < all.length; k++) all[k].classList.remove("selected");
+      b.classList.add("selected");
+      $("quiz-next").disabled = false;
+    });
+    box.appendChild(b);
+  });
+  $("quiz-next").disabled = true;
+  $("quiz-next").textContent = (state.idx + 1 === state.questions.length) ? "Завершить тест" : "Далее";
+}
+$("quiz-next").addEventListener("click", function(){
+  if (state.selected < 0) return;
+  if (state.selected === state.questions[state.idx].correct) state.score++;
+  state.idx++;
+  if (state.idx >= state.questions.length) finishQuiz();
+  else renderQuestion();
+});
+
+// ---------- результат и отправка ----------
+function finishQuiz(){
+  var result = state.score + "/" + state.questions.length;
+  $("res-score").textContent = result;
+  $("res-hint").textContent = "Данные: " + state.surname + " " + state.name + " · статик " + state.staticId + " · " + state.test.name;
+  show("screen-result");
+  bumpLocalAttempts();
+  sendResult(result);
+}
+function sendResult(result){
+  if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.indexOf("/exec") === -1){
+    msg("res-send", "Ссылка на макрос не настроена — результат не отправлен.", true);
+    return;
+  }
+  fetch(GOOGLE_SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: {"Content-Type": "text/plain;charset=utf-8"},
+    body: JSON.stringify({
+      surname: state.surname,
+      name: state.name,
+      static: state.staticId,
+      test: state.test.name,
+      result: result
+    })
+  }).then(function(){
+    msg("res-send", "Результат отправлен в таблицу.", false);
+  }).catch(function(){
+    msg("res-send", "Не удалось отправить результат. Проверьте ссылку на макрос.", true);
+  });
+}
+
+// ---------- на главную ----------
+$("btn-home").addEventListener("click", function(){
+  $("f-surname").value = ""; $("f-name").value = ""; $("f-static").value = "";
+  state.test = null; state.questions = []; state.idx = 0; state.score = 0;
+  $("test-list").innerHTML = "";
+  $("start-msg").textContent = "";
+  show("screen-start");
+});
 </script>
 </body>
 </html>
